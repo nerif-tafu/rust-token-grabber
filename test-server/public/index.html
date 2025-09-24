@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rust+ Token Grabber</title>
+</head>
+<body>
+    <button onclick="fetchRustData()">Fetch Rust+ Data</button>
+    <button onclick="refreshData()">Fetch Cached Data</button>
+    
+    <div id="dataDisplay" style="display:none;">
+        <div>Steam ID: <span id="steamId"></span></div>
+        <div>Token: <span id="token"></span></div>
+        <div>Created: <span id="createdAt"></span></div>
+        <div>Expires: <span id="expiresAt"></span></div>
+        <div>Expires In: <span id="expiresIn"></span></div>
+    </div>
+
+    <script type="module">
+        import { fetchRustPlusData, getStoredRustPlusData } from './fetch-rustplus-data.js';
+
+        function displayData(data) {
+            const rustPlusData = data;
+            
+            document.getElementById('steamId').textContent = rustPlusData.SteamId || 'N/A';
+            document.getElementById('token').textContent = rustPlusData.Token || 'N/A';
+            document.getElementById('createdAt').textContent = new Date(rustPlusData.createdAt).toLocaleString();
+            document.getElementById('expiresAt').textContent = new Date(rustPlusData.expiresAt).toLocaleString();
+            document.getElementById('expiresIn').textContent = `${rustPlusData.expiresInDays} days`;
+            
+            document.getElementById('dataDisplay').style.display = 'block';
+        }
+
+        async function fetchRustData() {
+            try {
+                const data = await fetchRustPlusData();
+                displayData(data);
+            } catch (error) {
+                // Error occurred
+            }
+        }
+
+        async function refreshData() {
+            try {
+                const data = await getStoredRustPlusData();
+                if (data) {
+                    displayData(data);
+                } else {
+                    document.getElementById('dataDisplay').style.display = 'none';
+                }
+            } catch (error) {
+                // Error occurred
+            }
+        }
+
+        window.fetchRustData = fetchRustData;
+        window.refreshData = refreshData;
+    </script>
+</body>
+</html>
